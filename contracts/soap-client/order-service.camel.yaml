@@ -1,0 +1,57 @@
+# Stands in for the shop's old order service, so the example needs no SOAP server of its own: soap-source serves
+# getOrder from the WSDL, and answers from orders.json, or with the fault orderNotFound for an order it does not have.
+- route:
+    id: order-service
+    from:
+      uri: kamelet:soap-source
+      parameters:
+        path: /orders
+        wsdlURL: orders.wsdl
+        bodyFormat: json
+      steps:
+        - setVariable:
+            name: orderId
+            expression:
+              jq:
+                expression: ".orderId"
+                resultType: java.lang.String
+        - setBody:
+            expression:
+              constant:
+                expression: "resource:file:orders.json"
+        - unmarshal:
+            json:
+              library: Jackson
+        - setBody:
+            expression:
+              groovy:
+                expression: "body.find { it.orderId == variables.orderId }"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - setHeader:
+                      name: SoapFault
+                      expression:
+                        simple:
+                          expression: "Order ${variable.orderId} not found"
+                  - setHeader:
+                      name: SoapFaultCode
+                      expression:
+                        constant:
+                          expression: Client
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '<orderNotFound xmlns="http://camel.apache.org/examples/shop"><orderId>${variable.orderId}</orderId></orderNotFound>'
+            otherwise:
+              steps:
+                - marshal:
+                    json:
+                      library: Jackson
+                - setBody:
+                    expression:
+                      jq:
+                        expression: "{order: {orderId, customer, country, status, line: .lines}}"

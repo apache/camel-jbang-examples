@@ -1,0 +1,42 @@
+{
+    "title": "SOAP facade",
+    "description": "The shop's old SOAP clients keep calling getOrder: soap-source serves the order service from orders.wsdl at /services/orders on port 8080, and the route answers each call from the shop's JSON order API with bodyFormat json, so no XML is mapped by hand; an unknown order gets the fault orderNotFound that the WSDL declares.",
+    "level": "contracts",
+    "order": 4,
+    "teaches": {
+        "components": [
+            "kamelet",
+            "rest",
+            "http",
+            "direct",
+            "log"
+        ],
+        "eips": [
+            "choice",
+            "setVariable",
+            "setHeader",
+            "removeHeaders",
+            "toD",
+            "marshal",
+            "unmarshal"
+        ],
+        "languages": [
+            "simple",
+            "jq",
+            "groovy",
+            "constant"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "soap",
+        "wsdl",
+        "contract",
+        "legacy",
+        "soap-source"
+    ],
+    "bundled": true
+}
