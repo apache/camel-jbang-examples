@@ -1,0 +1,49 @@
+name: iot-telemetry-test
+description: The iot-telemetry example logs averages, alerts and an offline sensor, as its README shows
+actions:
+  - camel:
+      infra:
+        run:
+          service: mosquitto
+          fixedPort: true
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "iot-telemetry"
+            file: "../iot-telemetry.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+  - camel:
+      cli:
+        verify:
+          integration: "iot-telemetry"
+          logMessage: "(iot-telemetry) started"
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "sensors"
+            file: "../sensors.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+  - camel:
+      cli:
+        verify:
+          integration: "iot-telemetry"
+          logMessage: "cold-room-3: 10 °C, too warm, alert the warehouse"
+  - camel:
+      cli:
+        verify:
+          integration: "iot-telemetry"
+          logMessage: "cold-room-1: average 4.0 °C over"
+  - camel:
+      cli:
+        verify:
+          integration: "iot-telemetry"
+          logMessage: "cold-room-3: average 10.0 °C over"
+  - camel:
+      cli:
+        verify:
+          integration: "iot-telemetry"
+          logMessage: "cold-room-2: no reading for 10000 ms, the sensor is offline"

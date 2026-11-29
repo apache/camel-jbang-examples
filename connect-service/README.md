@@ -12,6 +12,7 @@ SQL, JMS, MQTT, Kafka and FTP against a service the Camel CLI starts for you wit
 | [Kafka orders](kafka-orders/) | The three orders go through a shared validation route to a Kafka topic on a broker started with camel infra; the pending one is stopped, the paid ones are dispatched to the fulfilment and notifications topics, whose consumers log the picking and the email; camel cmd route-topology draws the flow. | `camel infra run kafka` |
 | [FTP courier](ftp/) | Each order on the shipments queue of an Artemis broker becomes a file on the courier's FTP server, both started with camel infra; the log shows each shipment uploaded and camel infra get ftp shows where the files landed. | `camel infra run artemis ftp` |
 | [Camel 1.0 tribute](camel-1-tribute/) | The very first Camel example of 2007, JMS to file: a timer sends ten messages to a queue on an Artemis broker started with camel infra, and the consumer writes each message to a file in outbox; the log shows both sides. | `camel infra run artemis` |
+| [IoT telemetry](iot-telemetry/) | Three simulated cold-room sensors publish a reading every second to a Mosquitto broker started with camel infra; the shop subscribes with a wildcard topic and logs an average per room every ten seconds with an aggregator, at most one alert per room per window with a throttle per room, and a warning when a sensor goes silent with an aggregator completion timeout. | `camel infra run mosquitto` |
 
 Start with [SQL database](sql/); the examples read best in the order above, each one building on what the one before it set up.
 

@@ -1,0 +1,104 @@
+# The shop watches the cold rooms of its warehouse: an average per room for each time window, at most one alert per
+# room per window when a room is too warm, and a warning when a room goes silent.
+- route:
+    id: readings
+    from:
+      uri: paho-mqtt5
+      parameters:
+        # + matches any room
+        topic: warehouse/+/temperature
+        brokerUrl: "{{mqtt.broker.url}}"
+      steps:
+        - unmarshal:
+            json:
+              library: Jackson
+        - multicast:
+            steps:
+              - to:
+                  uri: direct:average
+              - to:
+                  uri: direct:alert
+              - to:
+                  uri: direct:offline
+
+# One average per room per window: the readings of a room are collected and completed every window
+- route:
+    id: average
+    from:
+      uri: direct
+      parameters:
+        name: average
+      steps:
+        - aggregate:
+            correlationExpression:
+              simple:
+                expression: "${body[sensor]}"
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
+            completionInterval: "{{window.millis}}"
+            steps:
+              - setVariable:
+                  name: sensor
+                  expression:
+                    simple:
+                      expression: "${body[0][sensor]}"
+              - setVariable:
+                  name: average
+                  expression:
+                    groovy:
+                      expression: "String.format(Locale.ROOT, '%.1f', body.collect { it.value }.sum() / body.size())"
+              - log:
+                  message: "${variable.sensor}: average ${variable.average} °C over ${body.size()} readings"
+
+# At most one alert per room per window: the throttle lets one reading through per room and rejects the others
+- route:
+    id: alert
+    from:
+      uri: direct
+      parameters:
+        name: alert
+      steps:
+        - filter:
+            expression:
+              simple:
+                expression: "${body[value]} > {{alert.threshold}}"
+            steps:
+              - doTry:
+                  steps:
+                    - throttle:
+                        expression:
+                          constant:
+                            expression: "1"
+                        mode: TotalRequests
+                        timePeriodMillis: "{{window.millis}}"
+                        correlationExpression:
+                          simple:
+                            expression: "${body[sensor]}"
+                        rejectExecution: true
+                    - log:
+                        loggingLevel: WARN
+                        message: "${body[sensor]}: ${body[value]} °C, too warm, alert the warehouse"
+                  doCatch:
+                    # the room got its alert in this window already
+                    - exception:
+                        - org.apache.camel.processor.ThrottlerRejectedExecutionException
+                      steps:
+                        - stop: {}
+
+# A room that sends nothing is offline: its group completes when no reading has come for a while
+- route:
+    id: offline
+    from:
+      uri: direct
+      parameters:
+        name: offline
+      steps:
+        - aggregate:
+            correlationExpression:
+              simple:
+                expression: "${body[sensor]}"
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.UseLatestAggregationStrategy"
+            completionTimeout: "{{offline.millis}}"
+            steps:
+              - log:
+                  loggingLevel: WARN
+                  message: "${body[sensor]}: no reading for {{offline.millis}} ms, the sensor is offline"
