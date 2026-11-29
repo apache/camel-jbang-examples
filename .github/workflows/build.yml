@@ -89,6 +89,8 @@ jobs:
             path: route/dynamic-routing
           - name: Batch file
             path: route/batch-file
+          - name: Scatter-gather
+            path: route/scatter-gather
           - name: Error handling
             path: fail-well/error-handling
           - name: Circuit breaker

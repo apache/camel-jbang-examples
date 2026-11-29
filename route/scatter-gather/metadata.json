@@ -1,0 +1,42 @@
+{
+    "title": "Scatter-gather",
+    "description": "Two restock requests are sent to three suppliers at the same time with a multicast that waits at most two seconds; the slow supplier is left out, a supplier that answers 404 is logged and skipped, and Groovy picks the lowest price, with the shorter delivery time on the same price.",
+    "level": "route",
+    "order": 8,
+    "teaches": {
+        "components": [
+            "file",
+            "direct",
+            "http",
+            "platform-http",
+            "log"
+        ],
+        "eips": [
+            "multicast",
+            "doTry",
+            "choice",
+            "delay",
+            "setVariable",
+            "setBody",
+            "toD",
+            "unmarshal",
+            "marshal"
+        ],
+        "languages": [
+            "simple",
+            "groovy"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "eip",
+        "scatter-gather",
+        "parallel",
+        "timeout",
+        "quotes"
+    ],
+    "bundled": true
+}
