@@ -1,0 +1,45 @@
+{
+    "title": "Webhook receiver",
+    "description": "A simulated payment provider posts four signed payment webhooks; the shop checks each HMAC-SHA256 signature with Groovy and rejects the forged one with 401, answers 202 at once and records the payment two seconds later through a wire tap and a seda queue, and an idempotent consumer records the resent event only once.",
+    "level": "connect",
+    "order": 4,
+    "teaches": {
+        "components": [
+            "platform-http",
+            "http",
+            "seda",
+            "file",
+            "log"
+        ],
+        "eips": [
+            "choice",
+            "stop",
+            "wireTap",
+            "idempotentConsumer",
+            "delay",
+            "setVariable",
+            "setHeader",
+            "setBody",
+            "convertBodyTo",
+            "removeHeaders",
+            "unmarshal"
+        ],
+        "languages": [
+            "simple",
+            "groovy"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "webhook",
+        "http",
+        "hmac",
+        "signature",
+        "async",
+        "idempotent"
+    ],
+    "bundled": true
+}

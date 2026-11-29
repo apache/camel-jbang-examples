@@ -788,6 +788,64 @@
         "order": 2
     },
     {
+        "name": "connect/webhook-receiver",
+        "title": "Webhook receiver",
+        "description": "A simulated payment provider posts four signed payment webhooks; the shop checks each HMAC-SHA256 signature with Groovy and rejects the forged one with 401, answers 202 at once and records the payment two seconds later through a wire tap and a seda queue, and an idempotent consumer records the resent event only once.",
+        "level": "connect",
+        "teaches": {
+            "components": [
+                "platform-http",
+                "http",
+                "seda",
+                "file",
+                "log"
+            ],
+            "eips": [
+                "choice",
+                "stop",
+                "wireTap",
+                "idempotentConsumer",
+                "delay",
+                "setVariable",
+                "setHeader",
+                "setBody",
+                "convertBodyTo",
+                "removeHeaders",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "groovy"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "webhook",
+            "http",
+            "hmac",
+            "signature",
+            "async",
+            "idempotent"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "events/event-1.json",
+            "events/event-2.json",
+            "events/event-3-resent.json",
+            "events/event-4-forged.json",
+            "provider.camel.yaml",
+            "webhook-receiver.camel.yaml"
+        ],
+        "order": 4
+    },
+    {
         "name": "contracts/keycloak-security-rest",
         "title": "Keycloak security",
         "description": "Two HTTP endpoints on port 8081: the public one answers everyone, the protected one requires a bearer token from a Keycloak started with camel infra whose user has the admin role, otherwise 403; the realm, client and users are created in the Keycloak console as the README describes.",
