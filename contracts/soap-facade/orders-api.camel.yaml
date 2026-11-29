@@ -1,0 +1,48 @@
+# The shop's order API of today: JSON over HTTP. GET /api/orders/{id} answers the order from orders.json, or 404.
+- rest:
+    path: /api/orders
+    get:
+      - id: getOrder
+        path: "/{id}"
+        description: One order, by its id
+        to:
+          uri: direct:get-order
+
+- route:
+    id: get-order
+    from:
+      uri: direct
+      parameters:
+        name: get-order
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "resource:file:orders.json"
+        - unmarshal:
+            json:
+              library: Jackson
+        - setBody:
+            expression:
+              groovy:
+                expression: "body.find { it.orderId == headers.id }"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - setHeader:
+                      name: CamelHttpResponseCode
+                      expression:
+                        constant:
+                          expression: "404"
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '{"error": "unknown order ${header.id}"}'
+            otherwise:
+              steps:
+                - marshal:
+                    json:
+                      library: Jackson

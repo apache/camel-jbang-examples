@@ -826,7 +826,7 @@
         "infraServices": [
             "keycloak"
         ],
-        "order": 4
+        "order": 6
     },
     {
         "name": "contracts/openapi-client",
@@ -971,6 +971,112 @@
             "rest-code-first.camel.yaml"
         ],
         "order": 1
+    },
+    {
+        "name": "contracts/soap-client",
+        "title": "SOAP client",
+        "description": "The shop checks its orders with an old SOAP order service: soap-action calls getOrder from orders.wsdl once for each order with bodyFormat json, and the log shows the status of each order; the order the service does not have gets its fault, which faultAsBody passes to the route instead of failing the message. The order service is a soap-source route in the same example.",
+        "level": "contracts",
+        "teaches": {
+            "components": [
+                "kamelet",
+                "timer",
+                "log"
+            ],
+            "eips": [
+                "split",
+                "choice",
+                "setVariable",
+                "setHeader",
+                "marshal",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "jq",
+                "groovy",
+                "tokenize",
+                "constant"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "soap",
+            "wsdl",
+            "client",
+            "contract",
+            "legacy",
+            "soap-action",
+            "soap-source"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "order-service.camel.yaml",
+            "order-status.camel.yaml",
+            "orders.json",
+            "orders.wsdl"
+        ],
+        "order": 5
+    },
+    {
+        "name": "contracts/soap-facade",
+        "title": "SOAP facade",
+        "description": "The shop's old SOAP clients keep calling getOrder: soap-source serves the order service from orders.wsdl at /services/orders on port 8080, and the route answers each call from the shop's JSON order API with bodyFormat json, so no XML is mapped by hand; an unknown order gets the fault orderNotFound that the WSDL declares.",
+        "level": "contracts",
+        "teaches": {
+            "components": [
+                "kamelet",
+                "rest",
+                "http",
+                "direct",
+                "log"
+            ],
+            "eips": [
+                "choice",
+                "setVariable",
+                "setHeader",
+                "removeHeaders",
+                "toD",
+                "marshal",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "jq",
+                "groovy",
+                "constant"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "soap",
+            "wsdl",
+            "contract",
+            "legacy",
+            "soap-source"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "orders-api.camel.yaml",
+            "orders.json",
+            "orders.wsdl",
+            "soap-facade.camel.yaml"
+        ],
+        "order": 4
     },
     {
         "name": "fail-well/chaos",

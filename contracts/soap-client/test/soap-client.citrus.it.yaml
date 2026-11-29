@@ -1,0 +1,30 @@
+name: soap-client-test
+description: The order status job calls the old order service with SOAP for each order, and goes on after the fault for an unknown order
+actions:
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "soap-client"
+            file: "../order-status.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+          resources:
+            - "order-service.camel.yaml"
+            - "orders.wsdl"
+            - "orders.json"
+  - camel:
+      cli:
+        verify:
+          integration: "soap-client"
+          logMessage: "Order ORD-1001 for customer C-482 is paid, with 2 line(s)"
+  - camel:
+      cli:
+        verify:
+          integration: "soap-client"
+          logMessage: "Order ORD-1003 for customer C-134 is pending, with 3 line(s)"
+  - camel:
+      cli:
+        verify:
+          integration: "soap-client"
+          logMessage: "Order ORD-1004: the order service answered with the fault: Order ORD-1004 not found"

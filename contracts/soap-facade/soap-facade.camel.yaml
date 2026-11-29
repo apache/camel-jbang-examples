@@ -1,0 +1,61 @@
+# The shop's old SOAP clients call getOrder as they always did. soap-source serves the order service from its WSDL,
+# and the route answers each call from the order API, which speaks JSON. With bodyFormat json the route gets the
+# request as JSON and answers with JSON: soap-source turns both into the XML that the WSDL describes.
+- route:
+    id: soap-facade
+    from:
+      uri: kamelet:soap-source
+      parameters:
+        path: /orders
+        wsdlURL: orders.wsdl
+        bodyFormat: json
+      steps:
+        - log:
+            message: "SOAP getOrder: ${body}"
+        - setVariable:
+            name: orderId
+            expression:
+              jq:
+                expression: ".orderId"
+                resultType: java.lang.String
+        # the headers of the SOAP call do not belong on the call to the order API
+        - removeHeaders:
+            pattern: "*"
+        - toD:
+            uri: "http://localhost:{{camel.server.port}}/api/orders/${variable.orderId}"
+            parameters:
+              # the body still holds the request, which would make the call a POST
+              httpMethod: GET
+              throwExceptionOnFailure: false
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelHttpResponseCode} == 404"
+                # the fault that the WSDL declares for getOrder: its text and code as headers, its detail as body
+                steps:
+                  - log:
+                      message: "Order ${variable.orderId} not found: the client gets the fault orderNotFound"
+                  - setHeader:
+                      name: SoapFault
+                      expression:
+                        simple:
+                          expression: "Order ${variable.orderId} not found"
+                  - setHeader:
+                      name: SoapFaultCode
+                      expression:
+                        constant:
+                          expression: Client
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '<orderNotFound xmlns="http://camel.apache.org/examples/shop"><orderId>${variable.orderId}</orderId></orderNotFound>'
+            otherwise:
+              # the answer of getOrder is an order, whose lines are called line in the WSDL
+              steps:
+                - setBody:
+                    expression:
+                      jq:
+                        expression: "{order: {orderId, customer, country, status, line: .lines}}"
+                - log:
+                    message: "Order ${variable.orderId} answered from the order API"

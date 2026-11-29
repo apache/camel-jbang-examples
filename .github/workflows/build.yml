@@ -107,6 +107,10 @@ jobs:
             path: contracts/openapi-server
           - name: OpenAPI client
             path: contracts/openapi-client
+          - name: SOAP facade
+            path: contracts/soap-facade
+          - name: SOAP client
+            path: contracts/soap-client
           - name: AWS SQS
             path: cloud/aws-sqs
           - name: EDI X12 AS2
