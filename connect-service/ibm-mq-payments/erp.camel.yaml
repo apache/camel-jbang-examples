@@ -1,0 +1,19 @@
+# Plays the shop's ERP system: it puts each payment order in payments/ on the payments queue, one a second.
+- route:
+    id: erp
+    from:
+      uri: file
+      parameters:
+        directoryName: payments
+        noop: true
+        sortBy: "file:name"
+        maxMessagesPerPoll: 1
+        eagerMaxMessagesPerPoll: false
+        delay: 1000
+      steps:
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: "jms:queue:{{payments.queue}}"
+        - log:
+            message: "ERP: ${header.CamelFileName} put on {{payments.queue}}"

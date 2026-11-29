@@ -1,0 +1,91 @@
+# The shop pays its suppliers: payment orders in XML arrive on an IBM MQ queue. Each order is checked against the
+# XML schema, sent on to the bank one transfer at a time, and parked on another queue when it is invalid or keeps
+# failing, so it never blocks the queue.
+- route:
+    id: payments
+    # a payment that fails three times is moved to the backout queue as it arrived, and the next one is processed
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: "jms:queue:{{backout.queue}}"
+        useOriginalMessage: true
+        redeliveryPolicy:
+          maximumRedeliveries: 2
+          redeliveryDelay: 500
+          retryAttemptedLogLevel: WARN
+          logStackTrace: false
+    from:
+      uri: "jms:queue:{{payments.queue}}"
+      steps:
+        - setVariable:
+            name: msgId
+            expression:
+              xpath:
+                expression: "//*[local-name()='GrpHdr']/*[local-name()='MsgId']/text()"
+                resultType: java.lang.String
+        - log:
+            message: "Payment ${variable.msgId} received"
+        - doTry:
+            steps:
+              - to:
+                  uri: validator:payment-order.xsd
+            doCatch:
+              - exception:
+                  - org.apache.camel.support.processor.validation.SchemaValidationException
+                steps:
+                  # the first error of the schema check, for a person to read
+                  - setHeader:
+                      name: PaymentError
+                      expression:
+                        simple:
+                          expression: "${exception.errors[0].message}"
+                  - to:
+                      uri: "jms:queue:{{errors.queue}}"
+                  - log:
+                      message: "Payment ${variable.msgId} is invalid, put on {{errors.queue}}"
+                  - stop: {}
+        # the bank takes transfers in euro only; another currency fails every time
+        - filter:
+            expression:
+              xpath:
+                expression: "//*[local-name()='InstdAmt'][@Ccy != 'EUR']"
+            steps:
+              - throwException:
+                  exceptionType: java.lang.IllegalStateException
+                  message: "the bank takes transfers in EUR only"
+        - split:
+            expression:
+              xpath:
+                expression: "//*[local-name()='CdtTrfTxInf']"
+            steps:
+              - log:
+                  message: "Payment ${variable.msgId}: ${xpath(//*[local-name()='InstdAmt']/text())} ${xpath(//*[local-name()='InstdAmt']/@Ccy)} to ${xpath(//*[local-name()='Cdtr']/*[local-name()='Nm']/text())}"
+        - setVariable:
+            name: transfers
+            expression:
+              xpath:
+                expression: "//*[local-name()='GrpHdr']/*[local-name()='NbOfTxs']/text()"
+                resultType: java.lang.String
+        - setVariable:
+            name: ctrlSum
+            expression:
+              xpath:
+                expression: "//*[local-name()='GrpHdr']/*[local-name()='CtrlSum']/text()"
+                resultType: java.lang.String
+        - log:
+            message: "Payment ${variable.msgId}: ${variable.transfers} transfer(s) sent to the bank, control sum ${variable.ctrlSum}"
+
+# A person looks at the parked payments; here the two queues are read and logged
+- route:
+    id: errors
+    from:
+      uri: "jms:queue:{{errors.queue}}"
+      steps:
+        - log:
+            message: "{{errors.queue}}: an invalid payment order, ${header.PaymentError}"
+- route:
+    id: backout
+    from:
+      uri: "jms:queue:{{backout.queue}}"
+      steps:
+        - log:
+            message: "{{backout.queue}}: payment ${xpath(//*[local-name()='MsgId']/text())} failed three times and needs a person"

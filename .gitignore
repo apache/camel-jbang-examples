@@ -20,3 +20,5 @@ output/
 audit/
 # written by the batch-file example at runtime
 rejects/
+# written by the IBM MQ client in the ibm-mq-payments example at runtime
+mqjms.log.*

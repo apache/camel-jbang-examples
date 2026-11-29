@@ -1,0 +1,46 @@
+{
+    "title": "IBM MQ payments",
+    "description": "A simulated ERP puts four payment orders (XML in the shape of ISO 20022 pain.001) on an IBM MQ queue of a queue manager started with camel infra; each order is validated against its XML schema, an invalid one is put on an errors queue with the schema error, one that fails three times is moved to a backout queue by a dead letter channel without blocking the next, and a valid one is split into its credit transfers.",
+    "level": "connect-service",
+    "order": 9,
+    "teaches": {
+        "components": [
+            "jms",
+            "validator",
+            "file",
+            "log"
+        ],
+        "eips": [
+            "deadLetterChannel",
+            "doTry",
+            "filter",
+            "split",
+            "stop",
+            "throwException",
+            "setVariable",
+            "setHeader",
+            "convertBodyTo"
+        ],
+        "languages": [
+            "simple",
+            "xpath"
+        ]
+    },
+    "tags": [
+        "shop",
+        "ibm-mq",
+        "jms",
+        "xml",
+        "xsd",
+        "iso-20022",
+        "payments",
+        "backout",
+        "messaging"
+    ],
+    "infraServices": [
+        "ibmmq"
+    ],
+    "requiresDocker": true,
+    "ciSkip": true,
+    "bundled": false
+}

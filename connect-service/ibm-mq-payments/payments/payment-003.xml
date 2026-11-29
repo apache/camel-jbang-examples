@@ -1,0 +1,9 @@
+<Document xmlns="urn:camel:example:payment-order">
+  <CstmrCdtTrfInitn>
+    <GrpHdr><MsgId>PMT-003</MsgId><NbOfTxs>1</NbOfTxs><CtrlSum>800.00</CtrlSum></GrpHdr>
+    <PmtInf>
+      <Dbtr><Nm>Camel Shop</Nm></Dbtr>
+      <CdtTrfTxInf><EndToEndId>PMT-003-1</EndToEndId><InstdAmt Ccy="SEK">800.00</InstdAmt><Cdtr><Nm>Nordic Hoodies</Nm></Cdtr></CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
