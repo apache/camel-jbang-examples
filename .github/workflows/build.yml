@@ -91,6 +91,8 @@ jobs:
             path: route/batch-file
           - name: Scatter-gather
             path: route/scatter-gather
+          - name: Cache
+            path: route/cache
           - name: Error handling
             path: fail-well/error-handling
           - name: Circuit breaker

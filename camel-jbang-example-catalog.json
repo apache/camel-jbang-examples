@@ -1382,6 +1382,66 @@
         "order": 7
     },
     {
+        "name": "route/cache",
+        "title": "Cache",
+        "description": "Six orders and a customer-changed notice are read in order; the Cache EIP keeps each customer from a slow customer service for ten seconds, so a second order of the same customer is served from the cache, the notice removes a customer from the cache with a bean call, and a customer the service does not know (404) is caught and never cached.",
+        "level": "route",
+        "teaches": {
+            "components": [
+                "file",
+                "direct",
+                "http",
+                "platform-http",
+                "bean",
+                "log"
+            ],
+            "eips": [
+                "cache",
+                "doTry",
+                "choice",
+                "delay",
+                "pollEnrich",
+                "setVariable",
+                "setHeader",
+                "setBody",
+                "toD",
+                "convertBodyTo",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "eip",
+            "cache",
+            "ttl",
+            "invalidation"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "cache.camel.yaml",
+            "customers/C-207.json",
+            "customers/C-482.json",
+            "incoming/1-order-1001.json",
+            "incoming/2-order-1002.json",
+            "incoming/3-order-1004.json",
+            "incoming/4-order-1005.json",
+            "incoming/5-customer-C-482-changed.json",
+            "incoming/6-order-1006.json",
+            "incoming/7-order-1007.json"
+        ],
+        "order": 9
+    },
+    {
         "name": "route/content-based-router",
         "title": "Content-based router",
         "description": "Three orders from three countries are read from the orders directory and a choice routes each by its country: the Danish order to local delivery, the German order to EU shipping without customs, the US order to export with a customs declaration; each branch logs what it did.",

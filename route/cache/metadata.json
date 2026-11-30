@@ -1,0 +1,43 @@
+{
+    "title": "Cache",
+    "description": "Six orders and a customer-changed notice are read in order; the Cache EIP keeps each customer from a slow customer service for ten seconds, so a second order of the same customer is served from the cache, the notice removes a customer from the cache with a bean call, and a customer the service does not know (404) is caught and never cached.",
+    "level": "route",
+    "order": 9,
+    "teaches": {
+        "components": [
+            "file",
+            "direct",
+            "http",
+            "platform-http",
+            "bean",
+            "log"
+        ],
+        "eips": [
+            "cache",
+            "doTry",
+            "choice",
+            "delay",
+            "pollEnrich",
+            "setVariable",
+            "setHeader",
+            "setBody",
+            "toD",
+            "convertBodyTo",
+            "unmarshal"
+        ],
+        "languages": [
+            "simple"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "eip",
+        "cache",
+        "ttl",
+        "invalidation"
+    ],
+    "bundled": true
+}
