@@ -47,6 +47,8 @@ jobs:
             path: connect-service/sql
           - name: MQTT sensors
             path: connect-service/mqtt
+          - name: IoT telemetry
+            path: connect-service/iot-telemetry
           - name: Kafka orders
             path: connect-service/kafka-orders
           - name: Artemis queue

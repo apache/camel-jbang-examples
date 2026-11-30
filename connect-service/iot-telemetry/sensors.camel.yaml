@@ -1,0 +1,54 @@
+# Plays the sensors in the three cold rooms: each publishes a reading every second on warehouse/<room>/temperature.
+# cold-room-3 runs too warm, and cold-room-2 stops after five readings, as a sensor with a flat battery would.
+- route:
+    id: cold-room-1
+    from:
+      uri: timer
+      parameters:
+        timerName: cold-room-1
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"sensor": "cold-room-1", "value": 4}'
+        - to:
+            uri: paho-mqtt5
+            parameters:
+              topic: warehouse/cold-room-1/temperature
+              brokerUrl: "{{mqtt.broker.url}}"
+- route:
+    id: cold-room-2
+    from:
+      uri: timer
+      parameters:
+        timerName: cold-room-2
+        period: 1000
+        repeatCount: 5
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"sensor": "cold-room-2", "value": 5}'
+        - to:
+            uri: paho-mqtt5
+            parameters:
+              topic: warehouse/cold-room-2/temperature
+              brokerUrl: "{{mqtt.broker.url}}"
+- route:
+    id: cold-room-3
+    from:
+      uri: timer
+      parameters:
+        timerName: cold-room-3
+        period: 1000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"sensor": "cold-room-3", "value": 10}'
+        - to:
+            uri: paho-mqtt5
+            parameters:
+              topic: warehouse/cold-room-3/temperature
+              brokerUrl: "{{mqtt.broker.url}}"

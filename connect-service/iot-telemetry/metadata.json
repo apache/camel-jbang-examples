@@ -1,0 +1,46 @@
+{
+    "title": "IoT telemetry",
+    "description": "Three simulated cold-room sensors publish a reading every second to a Mosquitto broker started with camel infra; the shop subscribes with a wildcard topic and logs an average per room every ten seconds with an aggregator, at most one alert per room per window with a throttle per room, and a warning when a sensor goes silent with an aggregator completion timeout.",
+    "level": "connect-service",
+    "order": 8,
+    "teaches": {
+        "components": [
+            "paho-mqtt5",
+            "timer",
+            "direct",
+            "log"
+        ],
+        "eips": [
+            "multicast",
+            "aggregate",
+            "throttle",
+            "filter",
+            "doTry",
+            "stop",
+            "setVariable",
+            "setBody",
+            "unmarshal"
+        ],
+        "languages": [
+            "simple",
+            "groovy"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "mqtt",
+        "iot",
+        "telemetry",
+        "time-window",
+        "throttle",
+        "messaging"
+    ],
+    "infraServices": [
+        "mosquitto"
+    ],
+    "requiresDocker": true,
+    "bundled": false
+}
