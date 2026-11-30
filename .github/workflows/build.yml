@@ -99,6 +99,8 @@ jobs:
             path: connect/stock-api
           - name: HTTP client
             path: connect/http-client
+          - name: Webhook receiver
+            path: connect/webhook-receiver
           - name: File processing
             path: connect/file-processing
           - name: MCP server
