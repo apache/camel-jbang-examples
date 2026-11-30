@@ -1,0 +1,45 @@
+name: scatter-gather-test
+description: The scatter-gather example picks the best quote as its README shows
+actions:
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "suppliers"
+            file: "../suppliers.camel.yaml"
+  - camel:
+      cli:
+        verify:
+          integration: "suppliers"
+          logMessage: "(suppliers) started"
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "scatter-gather"
+            file: "../scatter-gather.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+          resources:
+            - "restock/restock-1001.json"
+            - "restock/restock-1002.json"
+  - camel:
+      cli:
+        verify:
+          integration: "scatter-gather"
+          logMessage: "Restock RST-1001: 2 quote(s) in time"
+  - camel:
+      cli:
+        verify:
+          integration: "scatter-gather"
+          logMessage: "Restock RST-1001: best price 4.25 from C (1-day delivery)"
+  - camel:
+      cli:
+        verify:
+          integration: "scatter-gather"
+          logMessage: "Supplier C failed: HTTP operation failed invoking http://localhost:8080/supplier/C with statusCode: 404"
+  - camel:
+      cli:
+        verify:
+          integration: "scatter-gather"
+          logMessage: "Restock RST-1002: best price 4.25 from A (2-day delivery)"
