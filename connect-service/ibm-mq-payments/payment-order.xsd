@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small payment order with the shape of ISO 20022 pain.001 (customer credit transfer initiation): a group header
+     with the message id, the number of transactions and their sum, and a payment with one or more credit transfers. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:camel:example:payment-order"
+           xmlns="urn:camel:example:payment-order"
+           elementFormDefault="qualified">
+  <xs:element name="Document">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="CstmrCdtTrfInitn">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="GrpHdr">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="MsgId" type="xs:string"/>
+                    <xs:element name="NbOfTxs" type="xs:positiveInteger"/>
+                    <xs:element name="CtrlSum" type="Amount"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="PmtInf">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Dbtr" type="Party"/>
+                    <xs:element name="CdtTrfTxInf" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="EndToEndId" type="xs:string"/>
+                          <xs:element name="InstdAmt">
+                            <xs:complexType>
+                              <xs:simpleContent>
+                                <xs:extension base="Amount">
+                                  <xs:attribute name="Ccy" use="required">
+                                    <xs:simpleType>
+                                      <xs:restriction base="xs:string">
+                                        <xs:pattern value="[A-Z]{3}"/>
+                                      </xs:restriction>
+                                    </xs:simpleType>
+                                  </xs:attribute>
+                                </xs:extension>
+                              </xs:simpleContent>
+                            </xs:complexType>
+                          </xs:element>
+                          <xs:element name="Cdtr" type="Party"/>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Party">
+    <xs:sequence>
+      <xs:element name="Nm" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:fractionDigits value="2"/>
+      <xs:minExclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

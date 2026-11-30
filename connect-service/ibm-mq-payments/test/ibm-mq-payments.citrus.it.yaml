@@ -1,0 +1,56 @@
+name: ibm-mq-payments-test
+description: The ibm-mq-payments example sends, parks and backs out payment orders on IBM MQ, as its README shows
+actions:
+  - camel:
+      infra:
+        run:
+          service: ibmmq
+          fixedPort: true
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "ibm-mq-payments"
+            file: "../ibm-mq-payments.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+          resources:
+            - "payment-order.xsd"
+  - camel:
+      cli:
+        verify:
+          integration: "ibm-mq-payments"
+          logMessage: "(ibm-mq-payments) started"
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "erp"
+            file: "../erp.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+          resources:
+            - "payments/payment-001.xml"
+            - "payments/payment-002.xml"
+            - "payments/payment-003.xml"
+            - "payments/payment-004.xml"
+  - camel:
+      cli:
+        verify:
+          integration: "ibm-mq-payments"
+          logMessage: "Payment PMT-001: 3 transfer(s) sent to the bank, control sum 1250.00"
+  - camel:
+      cli:
+        verify:
+          integration: "ibm-mq-payments"
+          logMessage: "DEV.QUEUE.2: an invalid payment order, cvc-datatype-valid.1.2.1: '99,50' is not a valid value for 'decimal'."
+  - camel:
+      cli:
+        verify:
+          integration: "ibm-mq-payments"
+          logMessage: "DEV.QUEUE.3: payment PMT-003 failed three times and needs a person"
+  - camel:
+      cli:
+        verify:
+          integration: "ibm-mq-payments"
+          logMessage: "Payment PMT-004: 1 transfer(s) sent to the bank, control sum 120.00"
