@@ -24,10 +24,10 @@ on:
 
 env:
   # the Camel release the examples are tested with: camel@apache/camel defaults to the latest LTS release
-  CAMEL_VERSION: 4.23.0
+  CAMEL_VERSION: 4.24.0
   # the Camel version of the integrations the Citrus tests start
-  CITRUS_CAMEL_JBANG_VERSION: 4.23.0
-  CITRUS_CAMEL_CLI_VERSION: 4.23.0
+  CITRUS_CAMEL_JBANG_VERSION: 4.24.0
+  CITRUS_CAMEL_CLI_VERSION: 4.24.0
 
 jobs:
   integration-tests:
