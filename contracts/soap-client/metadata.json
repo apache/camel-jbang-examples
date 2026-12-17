@@ -1,0 +1,42 @@
+{
+    "title": "SOAP client",
+    "description": "The shop checks its orders with an old SOAP order service: soap-action calls getOrder from orders.wsdl once for each order with bodyFormat json, and the log shows the status of each order; the order the service does not have gets its fault, which faultAsBody passes to the route instead of failing the message. The order service is a soap-source route in the same example.",
+    "level": "contracts",
+    "order": 5,
+    "teaches": {
+        "components": [
+            "kamelet",
+            "timer",
+            "log"
+        ],
+        "eips": [
+            "split",
+            "choice",
+            "setVariable",
+            "setHeader",
+            "marshal",
+            "unmarshal"
+        ],
+        "languages": [
+            "simple",
+            "jq",
+            "groovy",
+            "tokenize",
+            "constant"
+        ],
+        "dataformats": [
+            "json"
+        ]
+    },
+    "tags": [
+        "shop",
+        "soap",
+        "wsdl",
+        "client",
+        "contract",
+        "legacy",
+        "soap-action",
+        "soap-source"
+    ],
+    "bundled": true
+}

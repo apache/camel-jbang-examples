@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The shop's order service, as its old SOAP clients know it: one operation, getOrder, which answers the order with
+     its lines, or the fault orderNotFound for an order the shop does not have. -->
+<wsdl:definitions name="OrderService"
+                  targetNamespace="http://camel.apache.org/examples/shop"
+                  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="http://camel.apache.org/examples/shop">
+
+  <wsdl:types>
+    <xs:schema targetNamespace="http://camel.apache.org/examples/shop" elementFormDefault="qualified">
+      <xs:element name="getOrder">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="orderId" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="getOrderResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="order" type="tns:Order"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:complexType name="Order">
+        <xs:sequence>
+          <xs:element name="orderId" type="xs:string"/>
+          <xs:element name="customer" type="xs:string"/>
+          <xs:element name="country" type="xs:string"/>
+          <xs:element name="status" type="xs:string"/>
+          <xs:element name="line" type="tns:Line" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Line">
+        <xs:sequence>
+          <xs:element name="sku" type="xs:string"/>
+          <xs:element name="qty" type="xs:int"/>
+          <xs:element name="price" type="xs:decimal"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="orderNotFound">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="orderId" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+
+  <wsdl:message name="getOrderRequest">
+    <wsdl:part name="parameters" element="tns:getOrder"/>
+  </wsdl:message>
+  <wsdl:message name="getOrderResponse">
+    <wsdl:part name="parameters" element="tns:getOrderResponse"/>
+  </wsdl:message>
+  <wsdl:message name="orderNotFound">
+    <wsdl:part name="fault" element="tns:orderNotFound"/>
+  </wsdl:message>
+
+  <wsdl:portType name="OrderPortType">
+    <wsdl:operation name="getOrder">
+      <wsdl:input message="tns:getOrderRequest"/>
+      <wsdl:output message="tns:getOrderResponse"/>
+      <wsdl:fault name="orderNotFound" message="tns:orderNotFound"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="OrderBinding" type="tns:OrderPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getOrder">
+      <soap:operation soapAction="http://camel.apache.org/examples/shop/getOrder"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="orderNotFound">
+        <soap:fault name="orderNotFound" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderPort" binding="tns:OrderBinding">
+      <soap:address location="http://localhost:8080/services/orders"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

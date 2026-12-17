@@ -1,0 +1,69 @@
+name: soap-facade-test
+description: The old SOAP clients get the order from the order API behind the facade, and the declared fault for an unknown order
+actions:
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "soap-facade"
+            file: "../soap-facade.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+          resources:
+            - "orders-api.camel.yaml"
+            - "orders.wsdl"
+            - "orders.json"
+  - camel:
+      cli:
+        verify:
+          integration: "soap-facade"
+          logMessage: "(soap-facade) started"
+  # getOrder as an old SOAP client sends it: the answer is the order of the order API, as the WSDL describes it
+  - http:
+      client: "http://localhost:8080"
+      sendRequest:
+        POST:
+          path: "/services/orders"
+          contentType: "text/xml"
+          body:
+            data: '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><s:getOrder xmlns:s="http://camel.apache.org/examples/shop"><s:orderId>ORD-1002</s:orderId></s:getOrder></soap:Body></soap:Envelope>'
+  - http:
+      client: "http://localhost:8080"
+      receiveResponse:
+        response:
+          status: 200
+          type: "plaintext"
+          body:
+            data: '@contains(''<tns:order><tns:orderId>ORD-1002</tns:orderId><tns:customer>C-207</tns:customer><tns:country>DE</tns:country><tns:status>paid</tns:status><tns:line><tns:sku>CAMEL-MUG</tns:sku><tns:qty>3</tns:qty><tns:price>9.5</tns:price></tns:line></tns:order>'')@'
+  - camel:
+      cli:
+        verify:
+          integration: "soap-facade"
+          logMessage: 'SOAP getOrder: {"orderId":"ORD-1002"}'
+  - camel:
+      cli:
+        verify:
+          integration: "soap-facade"
+          logMessage: "Order ORD-1002 answered from the order API"
+  # an order the shop does not have: the fault orderNotFound of the WSDL, with its detail
+  - http:
+      client: "http://localhost:8080"
+      sendRequest:
+        POST:
+          path: "/services/orders"
+          contentType: "text/xml"
+          body:
+            data: '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><s:getOrder xmlns:s="http://camel.apache.org/examples/shop"><s:orderId>ORD-9999</s:orderId></s:getOrder></soap:Body></soap:Envelope>'
+  - http:
+      client: "http://localhost:8080"
+      receiveResponse:
+        response:
+          status: 500
+          type: "plaintext"
+          body:
+            data: '@contains(''<faultcode>soap:Client</faultcode><faultstring>Order ORD-9999 not found</faultstring><detail><orderNotFound xmlns="http://camel.apache.org/examples/shop"><orderId>ORD-9999</orderId></orderNotFound></detail>'')@'
+  - camel:
+      cli:
+        verify:
+          integration: "soap-facade"
+          logMessage: "Order ORD-9999 not found: the client gets the fault orderNotFound"

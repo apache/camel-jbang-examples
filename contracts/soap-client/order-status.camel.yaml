@@ -1,0 +1,56 @@
+# The shop checks the status of its orders with the old order service. soap-action calls getOrder once for each order:
+# with bodyFormat json the route sends {"orderId": "..."} and gets the order back as JSON, and with faultAsBody true a
+# fault of the service (an order it does not have) does not fail the message: the route gets the fault and goes on.
+- route:
+    id: order-status
+    from:
+      uri: timer
+      parameters:
+        timerName: order-status
+        repeatCount: 1
+        delay: 3000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "ORD-1001,ORD-1002,ORD-1003,ORD-1004"
+        - split:
+            expression:
+              tokenize:
+                token: ","
+            steps:
+              - setVariable:
+                  name: orderId
+                  expression:
+                    simple:
+                      expression: "${body}"
+              - setBody:
+                  expression:
+                    simple:
+                      expression: '{"orderId": "${variable.orderId}"}'
+              - to:
+                  uri: kamelet:soap-action
+                  parameters:
+                    address: "http://localhost:{{camel.server.port}}/services/orders"
+                    wsdlURL: orders.wsdl
+                    operation: getOrder
+                    bodyFormat: json
+                    faultAsBody: true
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${header.SoapFault} != null"
+                      steps:
+                        - log:
+                            message: "Order ${variable.orderId}: the order service answered with the fault: ${header.SoapFault}"
+                  otherwise:
+                    steps:
+                      - setVariable:
+                          name: order
+                          expression:
+                            jq:
+                              expression: ".order"
+                              resultType: java.util.Map
+                      - log:
+                          message: "Order ${variable.orderId} for customer ${variable.order[customer]} is ${variable.order[status]}, with ${variable.order[line].size()} line(s)"
