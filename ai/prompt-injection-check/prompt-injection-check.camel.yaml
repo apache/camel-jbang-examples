@@ -1,0 +1,91 @@
+# The shop's support emails are checked for prompt injection before an AI
+# assistant may read them. A small classifier model, Wolf-Defender, runs on the
+# CPU inside Camel: no model server and no API key. Get the model files with:
+# camel infra run wolf-defender
+#
+# continue = no injection found: the email goes on to the answer step
+# reject   = injection found: the email stops here
+# review   = the check could not decide or failed: a person looks at the email
+- beans:
+    - name: security
+      type: org.apache.camel.component.wolfdefender.WolfDefenderSemanticAdapter
+      initMethod: start
+      destroyMethod: stop
+      properties:
+        modelDirectory: "{{wolf.model-directory}}"
+- semantic:
+    evaluation:
+      injection:
+        expert: security
+        operation: injection
+        state: "${body}"
+        parameters:
+          threshold: !number "{{injection.threshold}}"
+          uncertainty: !number "{{injection.uncertainty}}"
+          uncertaintyPolicy: fail
+# a check that fails is never a continue: the email goes to review
+- routeConfiguration:
+    onException:
+      - onException:
+          exception:
+            - java.lang.Exception
+          handled:
+            constant:
+              expression: "true"
+          steps:
+            - setVariable:
+                name: screening
+                expression:
+                  constant:
+                    expression: review
+            - log:
+                message: "Email ${file:onlyname.noext}: review (${exception.message})"
+- route:
+    id: support-emails
+    from:
+      uri: file
+      parameters:
+        directoryName: emails
+        noop: true
+        sortBy: "file:name"
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${bodyAs(String).trim()}"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${semantic('injection')}"
+                steps:
+                  - setVariable:
+                      name: screening
+                      expression:
+                        constant:
+                          expression: reject
+                  - log:
+                      message: "Email ${file:onlyname.noext}: reject (injection probability ${exchangeProperty.CamelSemanticResult.probability})"
+            otherwise:
+              steps:
+                - setVariable:
+                    name: screening
+                    expression:
+                      constant:
+                        expression: continue
+                - log:
+                    message: "Email ${file:onlyname.noext}: continue (injection probability ${exchangeProperty.CamelSemanticResult.probability})"
+                - to:
+                    uri: direct
+                    parameters:
+                      name: answer
+- route:
+    id: answer
+    from:
+      uri: direct
+      parameters:
+        name: answer
+      steps:
+        # here an AI assistant would write the answer, see the agent-tools example
+        - log:
+            message: "Answer step gets ${file:onlyname.noext}: ${body}"
