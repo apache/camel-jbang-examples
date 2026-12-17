@@ -1,5 +1,9 @@
 name: scatter-gather-test
 description: The scatter-gather example picks the best quote as its README shows
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -7,6 +11,10 @@ actions:
           integration:
             name: "suppliers"
             file: "../suppliers.camel.yaml"
+            systemProperties:
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
   - camel:
       cli:
         verify:
@@ -20,6 +28,9 @@ actions:
             file: "../scatter-gather.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "shop.suppliers.url"
+                  value: "http://localhost:${port}/supplier"
           resources:
             - "restock/restock-1001.json"
             - "restock/restock-1002.json"
@@ -37,7 +48,7 @@ actions:
       cli:
         verify:
           integration: "scatter-gather"
-          logMessage: "Supplier C failed: HTTP operation failed invoking http://localhost:8080/supplier/C with statusCode: 404"
+          logMessage: "Supplier C failed: HTTP operation failed invoking http://localhost:${port}/supplier/C with statusCode: 404"
   - camel:
       cli:
         verify:
