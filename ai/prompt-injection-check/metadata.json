@@ -1,0 +1,38 @@
+{
+    "title": "Prompt injection check",
+    "description": "The shop's support emails are checked for prompt injection before an AI assistant may read them: a small classifier model, Wolf-Defender, runs on the CPU inside Camel, and the log shows each email with its outcome, continue (on to the answer step), reject (injection found) or review (the check could not decide or failed), and the injection probability.",
+    "level": "ai",
+    "order": 7,
+    "teaches": {
+        "components": [
+            "file",
+            "direct",
+            "log"
+        ],
+        "eips": [
+            "choice",
+            "setBody",
+            "setVariable",
+            "onException"
+        ],
+        "languages": [
+            "semantic",
+            "simple",
+            "constant"
+        ]
+    },
+    "tags": [
+        "shop",
+        "ai",
+        "security",
+        "prompt-injection",
+        "wolf-defender",
+        "semantic"
+    ],
+    "infraServices": [
+        "wolf-defender"
+    ],
+    "bundled": false,
+    "ciSkip": true,
+    "needs": "Camel 4.25 or newer, the model files (about 563 MB) that `camel infra run wolf-defender` downloads"
+}

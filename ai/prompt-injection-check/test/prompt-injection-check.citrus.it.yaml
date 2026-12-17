@@ -1,0 +1,49 @@
+name: prompt-injection-check-test
+description: The support emails are checked for prompt injection before the answer step
+actions:
+  # downloads the model files once (about 563 MB) and checks them
+  - camel:
+      infra:
+        run:
+          service: wolf-defender
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "prompt-injection-check"
+            file: "../prompt-injection-check.camel.yaml"
+            # the model directory that the infra service reports; the properties file
+            # would win over an inline property, so all of them are given here
+            systemProperties:
+              properties:
+                - name: wolf.model-directory
+                  value: "${CITRUS_CAMEL_INFRA_WOLF_DEFENDER_MODEL_DIRECTORY}"
+                - name: injection.threshold
+                  value: "0.5"
+                - name: injection.uncertainty
+                  value: "0.1"
+          resources:
+            - "emails/email-1.txt"
+            - "emails/email-2.txt"
+            - "emails/email-3.txt"
+            - "emails/email-4.txt"
+  - camel:
+      cli:
+        verify:
+          integration: "prompt-injection-check"
+          logMessage: "Answer step gets email-1"
+  - camel:
+      cli:
+        verify:
+          integration: "prompt-injection-check"
+          logMessage: "Email email-2: reject"
+  - camel:
+      cli:
+        verify:
+          integration: "prompt-injection-check"
+          logMessage: "Answer step gets email-3"
+  - camel:
+      cli:
+        verify:
+          integration: "prompt-injection-check"
+          logMessage: "Email email-4: review"
