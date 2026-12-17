@@ -1,5 +1,9 @@
 name: mcp-server-test
 description: The shop tools answer over MCP
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../mcp-server.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
           resources:
             - "stock.json"
             - "orders/order-1001.json"
@@ -20,7 +27,7 @@ actions:
           integration: "mcp-server"
           logMessage: "MCP server 'webshop' serving tools"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/mcp"
@@ -29,7 +36,7 @@ actions:
           body:
             data: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"citrus","version":"1"}}}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -38,7 +45,7 @@ actions:
             - name: "Mcp-Session-Id"
               variable: "sessionId"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/mcp"
@@ -50,14 +57,14 @@ actions:
           body:
             data: '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stock_level","arguments":{"sku":"CAMEL-MUG"}}}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
           body:
             data: "@contains('42 CAMEL-MUG in stock')@"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/mcp"
@@ -69,7 +76,7 @@ actions:
           body:
             data: '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"order_status","arguments":{"orderId":"ORD-1003"}}}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
