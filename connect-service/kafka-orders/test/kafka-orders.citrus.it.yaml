@@ -33,3 +33,9 @@ actions:
         verify:
           integration: "kafka-orders"
           logMessage: "Notification: email to customer C-207 about ORD-1002"
+  # stop the integration while Kafka still runs: the automatic cleanup stops Kafka first, and a Kafka consumer
+  # whose broker is gone takes long to stop
+  - camel:
+      cli:
+        stop:
+          integration: "kafka-orders"
