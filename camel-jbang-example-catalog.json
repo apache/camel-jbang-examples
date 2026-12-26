@@ -231,6 +231,56 @@
         "order": 5
     },
     {
+        "name": "ai/prompt-injection-check",
+        "title": "Prompt injection check",
+        "description": "The shop's support emails are checked for prompt injection before an AI assistant may read them: a small classifier model, Wolf-Defender, runs on the CPU inside Camel, and the log shows each email with its outcome, continue (on to the answer step), reject (injection found) or review (the check could not decide or failed), and the injection probability.",
+        "level": "ai",
+        "teaches": {
+            "components": [
+                "file",
+                "direct",
+                "log"
+            ],
+            "eips": [
+                "choice",
+                "setBody",
+                "setVariable",
+                "onException"
+            ],
+            "languages": [
+                "semantic",
+                "simple",
+                "constant"
+            ]
+        },
+        "tags": [
+            "shop",
+            "ai",
+            "security",
+            "prompt-injection",
+            "wolf-defender",
+            "semantic"
+        ],
+        "bundled": false,
+        "requiresDocker": true,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "emails/email-1.txt",
+            "emails/email-2.txt",
+            "emails/email-3.txt",
+            "emails/email-4.txt",
+            "prompt-injection-check.camel.yaml"
+        ],
+        "infraServices": [
+            "wolf-defender"
+        ],
+        "needs": "Camel 4.25 or newer, the model files (about 563 MB) that `camel infra run wolf-defender` downloads",
+        "ciSkip": true,
+        "order": 7
+    },
+    {
         "name": "ai/ticket-classifier",
         "title": "Ticket classifier",
         "description": "A local model reads each of three support tickets and names its category, shipping, billing or account; the route checks the answer and files the ticket in tickets-out/<category>/, and an answer outside the three, or no answer within the circuit breaker's timeout, files it under unknown.",
@@ -504,7 +554,6 @@
             "application.properties",
             "erp.camel.yaml",
             "ibm-mq-payments.camel.yaml",
-            "mqjms.log.0",
             "payment-order.xsd",
             "payments/payment-001.xml",
             "payments/payment-002.xml",
